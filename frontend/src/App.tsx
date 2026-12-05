@@ -1,16 +1,22 @@
 import { useState } from 'react'
-import type { ThemeName } from './config'
+import type { ThemeColor, ThemeMode } from './config'
 import { themes } from './config'
 import Settings from './pages/Settings'
+import Comprobantes from './pages/Comprobantes'
+import Historial from './pages/Historial'
+import Requerimientos from './pages/Requerimientos'
+import Gastos from './pages/Gastos'
+import Rendiciones from './pages/Rendiciones'
+import Anticipos from './pages/Anticipos'
 
 export default function App() {
-  // Estados globales
-  const [currentPage, setCurrentPage] = useState<'dashboard' | 'settings'>('dashboard')
-  const [currentTheme, setCurrentTheme] = useState<ThemeName>('modern')
+  const [currentPage, setCurrentPage] = useState<'dashboard' | 'settings' | 'comprobantes' | 'historial' | 'requerimientos' | 'gastos' | 'rendiciones' | 'anticipos'>('dashboard')
+  const [currentColor, setCurrentColor] = useState<ThemeColor>('corporate') // Teal por defecto
+  const [currentMode, setCurrentMode] = useState<ThemeMode>('light') // Modo claro por defecto
   const [slideIndex, setSlideIndex] = useState(0)
 
-  // Colores activos según el tema
-  const colors = themes[currentTheme]
+  // Seleccionamos los colores basados en el color Y el modo (claro/oscuro)
+  const colors = themes[currentColor][currentMode]
 
   const carouselData = [
     { title: 'Anticipos activos', badge: '2 vigentes', amount: '$4,650.00', detail: 'Disponible: $5,350.00 de $10,000.00', progress: '46.5%', label1: 'Gastos totales', value1: '$3,641.00', label2: 'Por rendir', value2: '$1,009.00' },
@@ -23,10 +29,9 @@ export default function App() {
     <div style={{ backgroundColor: colors.bgMain, color: colors.textMain }} className="h-screen overflow-hidden p-[1vw] flex flex-col lg:flex-row gap-[1vw] w-full font-sans transition-colors duration-300">
       
       {/* SIDEBAR IZQUIERDO */}
-      <aside style={{ backgroundColor: colors.sidebar, borderColor: colors.border }} className="w-full lg:w-[17vw] shrink-0 border rounded-xl shadow-sm p-[1vw] flex flex-col justify-between h-full overflow-y-auto transition-colors duration-300">
+      <aside style={{ backgroundColor: colors.sidebar, borderColor: colors.border }} className="w-full lg:w-[17vw] shrink-0 border rounded-xl shadow-sm p-[1vw] flex flex-col justify-between h-full overflow-y-auto no-scrollbar transition-colors duration-300">
         <div className="flex flex-col gap-[1.5vw]">
           
-          {/* Logo */}
           <div className="flex items-center justify-between px-[0.5vw] pt-[0.5vw]">
             <a href="#dashboard" className="inline-flex items-center gap-[0.8vw]">
               <span style={{ backgroundColor: colors.primary, color: colors.primaryText }} className="w-[2.5vw] h-[2.5vw] min-w-[32px] min-h-[32px] rounded-full flex items-center justify-center transition-colors duration-300">
@@ -40,16 +45,15 @@ export default function App() {
             <span style={{ backgroundColor: colors.cardGray, color: colors.textMuted }} className="text-[0.7vw] min-text-[12px] font-medium px-[0.6vw] py-[0.2vw] rounded-full transition-colors duration-300">AI</span>
           </div>
 
-          {/* Menú */}
           <nav className="flex flex-col gap-[0.3vw]">
             {[
               { icon: 'grid_view', label: 'Dashboard', page: 'dashboard', active: currentPage === 'dashboard' },
-              { icon: 'assignment', label: 'Requerimientos', page: 'dashboard', active: false },
-              { icon: 'account_balance_wallet', label: 'Anticipos', page: 'dashboard', active: false },
-              { icon: 'payments', label: 'Gastos', page: 'dashboard', active: false },
-              { icon: 'receipt_long', label: 'Comprobantes', page: 'dashboard', active: false },
-              { icon: 'task_alt', label: 'Rendiciones', page: 'dashboard', active: false },
-              { icon: 'history', label: 'Historial', page: 'dashboard', active: false },
+              { icon: 'assignment', label: 'Requerimientos', page: 'requerimientos', active: currentPage === 'requerimientos' },
+              { icon: 'account_balance_wallet', label: 'Anticipos', page: 'anticipos', active: currentPage === 'anticipos' },
+              { icon: 'payments', label: 'Gastos', page: 'gastos', active: currentPage === 'gastos' },
+              { icon: 'receipt_long', label: 'Comprobantes', page: 'comprobantes', active: currentPage === 'comprobantes' },
+              { icon: 'task_alt', label: 'Rendiciones', page: 'rendiciones', active: currentPage === 'rendiciones' },
+              { icon: 'history', label: 'Historial', page: 'historial', active: currentPage === 'historial' },
               { icon: 'settings', label: 'Configuraciones', page: 'settings', active: currentPage === 'settings' },
             ].map((item) => (
               <button
@@ -67,7 +71,6 @@ export default function App() {
           </nav>
         </div>
 
-        {/* Perfil */}
         <div style={{ borderColor: colors.border }} className="pt-[1vw] border-t flex items-center justify-between gap-[0.8vw] mt-[1vw] transition-colors duration-300">
           <div className="flex items-center gap-[0.6vw] min-w-0">
             <img src="https://lh3.googleusercontent.com/aida/ALJJyrCKXuY7Q2rkUbQlqNCxTsBJkILIVFHNT_ixaE6EppefwaXp0aQXQJFJ41IVPT-BMtzAtYi8gNTV43qHYdcPZ03RMmGQ-SkEB4auw48GJM5hVCyPmU-rBw8KLHFaTtOLloyUwMDfuIVt_YrwqDUmioul3d2hAejy3saSEZv5YOiWPl6eb8l10TttZ-o6NdNRbsGsdScd-kw5GHu81TBIa_Ai82m3o81G30CxjXseTBsLtLz43vrB" alt="Elena Rostova" className="w-[2.2vw] h-[2.2vw] min-w-[32px] min-h-[32px] rounded-full object-cover border border-gray-200 shrink-0" />
@@ -82,13 +85,31 @@ export default function App() {
         </div>
       </aside>
 
-      {/* CONTENIDO PRINCIPAL DINÁMICO */}
+      {/* CONTENIDO PRINCIPAL */}
       <main className="flex-1 min-w-0 flex flex-col gap-[1vw] h-full overflow-hidden">
         
         {currentPage === 'settings' ? (
-          <Settings currentTheme={currentTheme} setTheme={setCurrentTheme} colors={colors} onBack={() => setCurrentPage('dashboard')} />
+          <Settings 
+            currentColor={currentColor} 
+            setColor={setCurrentColor} 
+            currentMode={currentMode}
+            setMode={setCurrentMode}
+            colors={colors} 
+            onBack={() => setCurrentPage('dashboard')} 
+          />
+        ) : currentPage === 'comprobantes' ? (
+          <Comprobantes colors={colors} />
+        ) : currentPage === 'historial' ? (
+          <Historial colors={colors} />
+        ) : currentPage === 'requerimientos' ? (
+          <Requerimientos colors={colors} />
+        ) : currentPage === 'gastos' ? (
+          <Gastos colors={colors} />
+        ) : currentPage === 'rendiciones' ? (
+          <Rendiciones colors={colors} />
+        ) : currentPage === 'anticipos' ? (
+          <Anticipos colors={colors} />
         ) : (
-          // VISTA DEL DASHBOARD
           <>
             <header className="flex flex-col md:flex-row md:items-center justify-between gap-[1vw] px-[0.5vw] shrink-0">
               <div className="flex flex-col gap-[0.2vw]">
@@ -115,19 +136,14 @@ export default function App() {
               </div>
             </header>
 
-            <div className="flex-1 overflow-y-auto px-[0.2vw] py-[0.5vw] flex flex-col gap-[0.8vw]">
-              
-              {/* Fila 1 */}
+            <div className="flex-1 overflow-y-auto no-scrollbar px-[0.2vw] py-[0.5vw] flex flex-col gap-[0.8vw]">
               <section className="grid grid-cols-1 lg:grid-cols-12 gap-[0.8vw] items-stretch">
                 
-                {/* Tarjeta Oscura (Carrusel) */}
                 <article style={{ backgroundColor: colors.darkCard, color: colors.darkCardText }} className="lg:col-span-5 rounded-xl p-[1vw] shadow-sm flex flex-col justify-between gap-[0.8vw] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl cursor-default">
-                  
                   <div className="flex items-center justify-between gap-[0.5vw]">
                     <span className="text-[0.8vw] min-text-[13px] font-medium opacity-80">{currentData.title}</span>
                     <span style={{ backgroundColor: 'rgba(255,255,255,0.1)' }} className="text-[0.65vw] min-text-[11px] font-medium px-[0.5vw] py-[0.1vw] rounded-full">{currentData.badge}</span>
                   </div>
-
                   <div className="flex flex-col gap-[0.2vw]">
                     <p className="text-[2.3vw] min-text-[30px] font-semibold tabular-nums">{currentData.amount}</p>
                     <p className="text-[0.7vw] min-text-[11px] opacity-80 tabular-nums">{currentData.detail}</p>
@@ -135,7 +151,6 @@ export default function App() {
                       <div style={{ width: currentData.progress, backgroundColor: colors.darkCardText }} className="h-full rounded-full transition-all duration-500"></div>
                     </div>
                   </div>
-
                   <div style={{ borderColor: 'rgba(255,255,255,0.1)' }} className="grid grid-cols-2 gap-[0.8vw] pt-[0.8vw] border-t">
                     <div className="flex flex-col gap-[0.1vw]">
                       <span className="text-[0.65vw] min-text-[11px] font-medium opacity-80">{currentData.label1}</span>
@@ -146,7 +161,6 @@ export default function App() {
                       <span className="text-[1.1vw] min-text-[16px] font-semibold tabular-nums">{currentData.value2}</span>
                     </div>
                   </div>
-
                   <div className="flex items-center justify-center gap-[0.8vw] mt-[0.3vw]">
                     <button onClick={() => setSlideIndex((prev) => (prev === 0 ? carouselData.length - 1 : prev - 1))} className="flex items-center justify-center w-[1.8vw] h-[1.8vw] min-w-[28px] min-h-[28px] rounded-full bg-white/10 hover:bg-white/20 transition-colors">
                       <span className="material-symbols-outlined text-[1vw] min-text-[16px]">chevron_left</span>
@@ -162,7 +176,6 @@ export default function App() {
                   </div>
                 </article>
 
-                {/* Gráfico Mensual */}
                 <article style={{ backgroundColor: colors.cardWhite, borderColor: colors.border }} className="lg:col-span-4 border rounded-xl shadow-sm p-[1vw] flex flex-col justify-between gap-[0.8vw] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl cursor-default">
                   <div className="flex items-start justify-between gap-[0.5vw]">
                     <div className="flex flex-col gap-[0.1vw]">
@@ -181,7 +194,6 @@ export default function App() {
                   </div>
                 </article>
 
-                {/* Tarjetas compactas */}
                 <div className="lg:col-span-3 flex flex-col gap-[0.8vw]">
                   <article style={{ backgroundColor: colors.cardWhite, borderColor: colors.border }} className="flex-1 border rounded-xl shadow-sm p-[0.8vw] flex flex-col justify-between gap-[0.2vw] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl cursor-default">
                     <div className="flex items-center justify-between gap-[0.5vw]">
@@ -206,10 +218,7 @@ export default function App() {
                 </div>
               </section>
 
-              {/* Fila 2 */}
               <section className="grid grid-cols-1 lg:grid-cols-12 gap-[0.8vw] items-stretch">
-                
-                {/* Gastos por categoría */}
                 <article style={{ backgroundColor: colors.cardWhite, borderColor: colors.border }} className="lg:col-span-4 border rounded-xl shadow-sm p-[1vw] flex flex-col justify-start gap-[0.8vw] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl cursor-default">
                   <div className="flex items-center justify-between gap-[0.5vw]">
                     <h2 className="text-[1vw] min-text-[16px] font-semibold">Gastos por categoría</h2>
@@ -230,7 +239,6 @@ export default function App() {
                   </div>
                 </article>
 
-                {/* Rendiciones */}
                 <article style={{ backgroundColor: colors.cardWhite, borderColor: colors.border }} className="lg:col-span-4 border rounded-xl shadow-sm p-[1vw] flex flex-col justify-between gap-[0.6vw] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl cursor-default">
                   <div className="flex items-center justify-between gap-[0.5vw]">
                     <h2 className="text-[1vw] min-text-[16px] font-semibold">Rendiciones</h2>
@@ -260,7 +268,6 @@ export default function App() {
                   </div>
                 </article>
 
-                {/* Requerimientos */}
                 <article style={{ backgroundColor: colors.cardWhite, borderColor: colors.border }} className="lg:col-span-4 border rounded-xl shadow-sm p-[1vw] flex flex-col justify-start gap-[0.6vw] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl cursor-default">
                   <div className="flex items-center justify-between gap-[0.5vw]">
                     <h2 className="text-[1vw] min-text-[16px] font-semibold">Requerimientos</h2>
