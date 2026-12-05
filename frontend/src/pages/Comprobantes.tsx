@@ -1,11 +1,20 @@
-import type { ThemeColor, ThemeMode } from '../config'
+import { useState } from 'react'
+import toast from 'react-hot-toast'
 import { themes } from '../config'
+import UploadOptionsModal from '../components/UploadOptionsModal'
+import ReceiptModal from '../components/ReceiptModal'
 
 interface ComprobantesProps {
   colors: typeof themes['corporate']['light'];
 }
 
 export default function Comprobantes({ colors }: ComprobantesProps) {
+  // Estados para los modales y la carga
+  const [isUploadOpen, setIsUploadOpen] = useState(false)
+  const [isReceiptOpen, setIsReceiptOpen] = useState(false)
+  const [receiptData, setReceiptData] = useState<any>(null)
+  const [isLoading, setIsLoading] = useState(false)
+
   const receipts = [
     { id: 'CMP-448', title: 'Factura Marriott MTY', amount: '$540.00', date: '04 Dic 2026', type: 'pdf', size: '248 KB', status: 'Validado' },
     { id: 'CMP-446', title: 'Ticket Restaurante La Nacional', amount: '$94.50', date: '02 Dic 2026', type: 'img', size: '1.2 MB', status: 'Pendiente' },
@@ -14,6 +23,38 @@ export default function Comprobantes({ colors }: ComprobantesProps) {
     { id: 'CMP-440', title: 'Comprobante Casetas QRO', amount: '$68.20', date: '27 Nov 2026', type: 'img', size: '890 KB', status: 'Validado' },
     { id: 'CMP-438', title: 'Ticket Taxi Aeropuerto', amount: '$32.00', date: '25 Nov 2026', type: 'img', size: '640 KB', status: 'Ilegible' },
   ]
+
+  const handleFileSelected = async (file: File, useAI: boolean) => {
+    setIsUploadOpen(false)
+
+    if (!useAI) {
+      toast.success('Función manual en desarrollo. ¡Usa la IA por ahora!')
+      return
+    }
+
+    setIsLoading(true)
+    const formData = new FormData()
+    formData.append('file', file)
+
+    try {
+      const response = await fetch('http://127.0.0.1:8000/api/receipts/scan', {
+        method: 'POST',
+        body: formData,
+      })
+
+      if (!response.ok) throw new Error('Error al procesar la imagen')
+
+      const data = await response.json()
+      setReceiptData(data)
+      setIsReceiptOpen(true)
+      toast.success('Comprobante analizado correctamente')
+    } catch (error) {
+      console.error(error)
+      toast.error('No se pudo leer el comprobante')
+    } finally {
+      setIsLoading(false)
+    }
+  }
 
   return (
     <div className="flex-1 overflow-y-auto no-scrollbar px-[0.5vw] py-[0.5vw] flex flex-col gap-[1vw]">
@@ -37,9 +78,19 @@ export default function Comprobantes({ colors }: ComprobantesProps) {
               className="w-full pl-[2.2vw] min-pl-[36px] pr-[1vw] py-[0.6vw] rounded-full border text-[0.85vw] min-text-[12px] focus:outline-none focus:border-blue-500" 
             />
           </div>
-          <button style={{ backgroundColor: colors.primary, color: colors.primaryText }} className="inline-flex items-center justify-center gap-[0.5vw] px-[1.2vw] py-[0.6vw] rounded-full hover:opacity-90 transition-colors">
-            <span className="material-symbols-outlined text-[1.1vw] min-text-[16px]">upload_file</span>
-            <span className="text-[0.85vw] min-text-[13px] font-medium">Subir comprobante</span>
+          
+          <button 
+            onClick={() => setIsUploadOpen(true)}
+            disabled={isLoading}
+            style={{ backgroundColor: colors.primary, color: colors.primaryText }} 
+            className="inline-flex items-center justify-center gap-[0.5vw] px-[1.2vw] py-[0.6vw] rounded-full hover:opacity-90 transition-colors disabled:opacity-50"
+          >
+            <span className="material-symbols-outlined text-[1.1vw] min-text-[16px]">
+              {isLoading ? 'hourglass_empty' : 'upload_file'}
+            </span>
+            <span className="text-[0.85vw] min-text-[13px] font-medium">
+              {isLoading ? 'Analizando...' : 'Subir comprobante'}
+            </span>
           </button>
         </div>
       </header>
@@ -83,6 +134,21 @@ export default function Comprobantes({ colors }: ComprobantesProps) {
           </article>
         ))}
       </section>
+
+      {/* Modales */}
+      <UploadOptionsModal 
+        isOpen={isUploadOpen} 
+        onClose={() => setIsUploadOpen(false)} 
+        onFileSelected={handleFileSelected}
+        colors={colors} 
+      />
+
+      <ReceiptModal 
+        data={receiptData} 
+        isOpen={isReceiptOpen} 
+        onClose={() => setIsReceiptOpen(false)} 
+        colors={colors} 
+      />
 
     </div>
   )
