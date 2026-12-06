@@ -6,13 +6,15 @@ interface SettingsProps {
   setColor: (color: ThemeColor) => void;
   currentMode: ThemeMode;
   setMode: (mode: ThemeMode) => void;
+  currentZoom: 'small' | 'normal' | 'large';
+  setZoom: (zoom: 'small' | 'normal' | 'large') => void;
   colors: typeof themes['corporate']['light'];
   onBack: () => void;
 }
 
-export default function Settings({ currentColor, setColor, currentMode, setMode, colors, onBack }: SettingsProps) {
+export default function Settings({ currentColor, setColor, currentMode, setMode, currentZoom, setZoom, colors, onBack }: SettingsProps) {
   return (
-    <div className="flex-1 overflow-y-auto no-scrollbar px-[0.5vw] py-[0.5vw] flex flex-col gap-[1vw]">
+    <div className="flex-1 overflow-y-auto no-scrollbar px-[1vw] py-[1vw] flex flex-col gap-[1.5vw]">
       
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-[1vw] px-[0.5vw]">
         <div className="flex flex-col gap-[0.2vw]">
@@ -34,10 +36,11 @@ export default function Settings({ currentColor, setColor, currentMode, setMode,
 
       <section>
         <article style={{ backgroundColor: colors.cardWhite, borderColor: colors.border }} className="border rounded-xl shadow-sm p-[1.5vw] flex flex-col gap-[1.5vw]">
+          
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[0.5vw]">
             <div className="flex flex-col gap-[0.1vw]">
               <h2 className="text-[1.1vw] min-text-[16px] font-semibold">Temas y Apariencia</h2>
-              <p style={{ color: colors.textMuted }} className="text-[0.75vw] min-text-[11px]">Elige el modo visual y el color de acento principal del panel</p>
+              <p style={{ color: colors.textMuted }} className="text-[0.75vw] min-text-[11px]">Elige el modo visual, el color de acento y el nivel de zoom</p>
             </div>
             <span style={{ backgroundColor: colors.cardGray, color: colors.textMuted, borderColor: colors.border }} className="inline-flex items-center gap-[0.5vw] px-[0.6vw] py-[0.2vw] rounded-full border text-[0.7vw] min-text-[11px] self-start sm:self-auto">
               <span style={{ backgroundColor: colors.primary }} className="w-[0.5vw] h-[0.5vw] min-w-[6px] min-h-[6px] rounded-full"></span>
@@ -45,11 +48,11 @@ export default function Settings({ currentColor, setColor, currentMode, setMode,
             </span>
           </div>
 
+          {/* Modo de tema */}
           <div className="flex flex-col gap-[0.8vw]">
             <span style={{ color: colors.textMuted }} className="text-[0.75vw] min-text-[11px] font-medium">Modo de tema</span>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-[1vw]">
               
-              {/* Modo Claro */}
               <button onClick={() => setMode('light')} style={{ backgroundColor: colors.cardGray, borderColor: currentMode === 'light' ? colors.primary : colors.border }} className={`text-left p-[1vw] rounded-lg border-2 transition-colors flex flex-col gap-[0.8vw] ${currentMode === 'light' ? 'border-2' : 'border-1'}`}>
                 <div className="w-full h-[6vw] min-h-[80px] rounded-md bg-[#F7F7F6] border border-[#E2E0DC] p-[0.6vw] flex flex-col justify-between overflow-hidden">
                   <div className="flex items-center justify-between">
@@ -75,7 +78,6 @@ export default function Settings({ currentColor, setColor, currentMode, setMode,
                 </div>
               </button>
 
-              {/* Modo Oscuro */}
               <button onClick={() => setMode('dark')} style={{ backgroundColor: colors.cardGray, borderColor: currentMode === 'dark' ? colors.primary : colors.border }} className={`text-left p-[1vw] rounded-lg border-2 transition-colors flex flex-col gap-[0.8vw] ${currentMode === 'dark' ? 'border-2' : 'border-1'}`}>
                 <div className="w-full h-[6vw] min-h-[80px] rounded-md bg-[#111110] border border-[#343230] p-[0.6vw] flex flex-col justify-between overflow-hidden">
                   <div className="flex items-center justify-between">
@@ -101,7 +103,6 @@ export default function Settings({ currentColor, setColor, currentMode, setMode,
                 </div>
               </button>
 
-              {/* Sistema (Visual, apunta a light por ahora) */}
               <button onClick={() => setMode('light')} style={{ backgroundColor: colors.cardGray, borderColor: colors.border }} className="text-left p-[1vw] rounded-lg border hover:border-gray-400 transition-colors flex flex-col gap-[0.8vw]">
                 <div className="w-full h-[6vw] min-h-[80px] rounded-md border overflow-hidden grid grid-cols-2" style={{ borderColor: colors.border }}>
                   <div className="bg-[#F7F7F6] p-[0.6vw] flex flex-col justify-between border-r border-[#D6D3D1]"></div>
@@ -118,6 +119,7 @@ export default function Settings({ currentColor, setColor, currentMode, setMode,
             </div>
           </div>
 
+          {/* Color de Acento */}
           <div style={{ borderColor: colors.border }} className="flex flex-col gap-[0.8vw] pt-[1vw] border-t">
             <div className="flex flex-col gap-[0.1vw]">
               <span style={{ color: colors.textMuted }} className="text-[0.75vw] min-text-[11px] font-medium">Color de acento</span>
@@ -125,16 +127,14 @@ export default function Settings({ currentColor, setColor, currentMode, setMode,
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-[0.8vw]">
-              {/* 1. Predeterminado */}
               <button onClick={() => setColor('corporate')} style={{ backgroundColor: currentColor === 'corporate' ? colors.cardGray : colors.cardWhite, borderColor: currentColor === 'corporate' ? '#008272' : colors.border }} className="flex items-center justify-between gap-[0.5vw] px-[1vw] py-[0.8vw] rounded-md border-2 transition-colors">
                 <div className="flex items-center gap-[0.5vw]">
                   <span className="w-[1vw] h-[1vw] min-w-[16px] min-h-[16px] rounded-full bg-[#008272] shrink-0"></span>
-                  <span className="text-[0.85vw] min-text-[13px] font-medium">Monocromático</span>
+                  <span className="text-[0.85vw] min-text-[13px] font-medium">Predeterminado</span>
                 </div>
                 {currentColor === 'corporate' && <span className="material-symbols-outlined text-[#008272] text-[1.1vw] min-text-[16px]">check_circle</span>}
               </button>
 
-              {/* 2. Rojo */}
               <button onClick={() => setColor('minimal')} style={{ backgroundColor: currentColor === 'minimal' ? colors.cardGray : colors.cardWhite, borderColor: currentColor === 'minimal' ? '#BD081C' : colors.border }} className="flex items-center justify-between gap-[0.5vw] px-[1vw] py-[0.8vw] rounded-md border-2 transition-colors">
                 <div className="flex items-center gap-[0.5vw]">
                   <span className="w-[1vw] h-[1vw] min-w-[16px] min-h-[16px] rounded-full bg-[#BD081C] shrink-0"></span>
@@ -143,7 +143,6 @@ export default function Settings({ currentColor, setColor, currentMode, setMode,
                 {currentColor === 'minimal' && <span className="material-symbols-outlined text-[#BD081C] text-[1.1vw] min-text-[16px]">check_circle</span>}
               </button>
 
-              {/* 3. Verde */}
               <button onClick={() => setColor('green')} style={{ backgroundColor: currentColor === 'green' ? colors.cardGray : colors.cardWhite, borderColor: currentColor === 'green' ? '#519839' : colors.border }} className="flex items-center justify-between gap-[0.5vw] px-[1vw] py-[0.8vw] rounded-md border-2 transition-colors">
                 <div className="flex items-center gap-[0.5vw]">
                   <span className="w-[1vw] h-[1vw] min-w-[16px] min-h-[16px] rounded-full bg-[#519839] shrink-0"></span>
@@ -152,13 +151,46 @@ export default function Settings({ currentColor, setColor, currentMode, setMode,
                 {currentColor === 'green' && <span className="material-symbols-outlined text-[#519839] text-[1.1vw] min-text-[16px]">check_circle</span>}
               </button>
 
-              {/* 4. Amarillo */}
               <button onClick={() => setColor('warm')} style={{ backgroundColor: currentColor === 'warm' ? colors.cardGray : colors.cardWhite, borderColor: currentColor === 'warm' ? '#FFB534' : colors.border }} className="flex items-center justify-between gap-[0.5vw] px-[1vw] py-[0.8vw] rounded-md border-2 transition-colors">
                 <div className="flex items-center gap-[0.5vw]">
                   <span className="w-[1vw] h-[1vw] min-w-[16px] min-h-[16px] rounded-full bg-[#FFB534] shrink-0"></span>
                   <span className="text-[0.85vw] min-text-[13px] font-medium">Amarillo</span>
                 </div>
                 {currentColor === 'warm' && <span className="material-symbols-outlined text-[#FFB534] text-[1.1vw] min-text-[16px]">check_circle</span>}
+              </button>
+            </div>
+          </div>
+
+          {/* Nivel de Zoom */}
+          <div style={{ borderColor: colors.border }} className="flex flex-col gap-[0.8vw] pt-[1vw] border-t">
+            <div className="flex flex-col gap-[0.1vw]">
+              <span style={{ color: colors.textMuted }} className="text-[0.75vw] min-text-[11px] font-medium">Nivel de Zoom</span>
+              <span style={{ color: colors.textMuted }} className="text-[0.7vw] min-text-[11px]">Ajusta el tamaño general de la interfaz (como hacer zoom en el navegador)</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-[0.8vw]">
+              <button onClick={() => setZoom('small')} style={{ backgroundColor: currentZoom === 'small' ? colors.cardGray : colors.cardWhite, borderColor: currentZoom === 'small' ? colors.primary : colors.border }} className="flex items-center justify-between gap-[0.5vw] px-[1vw] py-[0.8vw] rounded-md border-2 transition-colors">
+                <div className="flex items-center gap-[0.5vw]">
+                  <span className="material-symbols-outlined text-[1.1vw] min-text-[16px]" style={{ color: colors.textMain }}>zoom_out</span>
+                  <span className="text-[0.85vw] min-text-[13px] font-medium">Pequeño (85%)</span>
+                </div>
+                {currentZoom === 'small' && <span className="material-symbols-outlined text-[1.1vw] min-text-[16px]" style={{ color: colors.primary }}>check_circle</span>}
+              </button>
+
+              <button onClick={() => setZoom('normal')} style={{ backgroundColor: currentZoom === 'normal' ? colors.cardGray : colors.cardWhite, borderColor: currentZoom === 'normal' ? colors.primary : colors.border }} className="flex items-center justify-between gap-[0.5vw] px-[1vw] py-[0.8vw] rounded-md border-2 transition-colors">
+                <div className="flex items-center gap-[0.5vw]">
+                  <span className="material-symbols-outlined text-[1.1vw] min-text-[16px]" style={{ color: colors.textMain }}>zoom_in_map</span>
+                  <span className="text-[0.85vw] min-text-[13px] font-medium">Normal (100%)</span>
+                </div>
+                {currentZoom === 'normal' && <span className="material-symbols-outlined text-[1.1vw] min-text-[16px]" style={{ color: colors.primary }}>check_circle</span>}
+              </button>
+
+              <button onClick={() => setZoom('large')} style={{ backgroundColor: currentZoom === 'large' ? colors.cardGray : colors.cardWhite, borderColor: currentZoom === 'large' ? colors.primary : colors.border }} className="flex items-center justify-between gap-[0.5vw] px-[1vw] py-[0.8vw] rounded-md border-2 transition-colors">
+                <div className="flex items-center gap-[0.5vw]">
+                  <span className="material-symbols-outlined text-[1.1vw] min-text-[16px]" style={{ color: colors.textMain }}>zoom_in</span>
+                  <span className="text-[0.85vw] min-text-[13px] font-medium">Grande (115%)</span>
+                </div>
+                {currentZoom === 'large' && <span className="material-symbols-outlined text-[1.1vw] min-text-[16px]" style={{ color: colors.primary }}>check_circle</span>}
               </button>
             </div>
           </div>

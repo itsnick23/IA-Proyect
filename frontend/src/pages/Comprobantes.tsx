@@ -2,37 +2,60 @@ import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { themes } from '../config'
 import UploadOptionsModal from '../components/UploadOptionsModal'
-import ReceiptModal from '../components/ReceiptModal'
+import ProcessingModal from '../components/ProcessingModal'
+import ReviewView from './ReviewView'
+
+interface ReceiptItem {
+  id: string;
+  title: string;
+  amount: string;
+  date: string;
+  type: string;
+  size: string;
+  status: string;
+  image: string | null;
+}
 
 interface ComprobantesProps {
   colors: typeof themes['corporate']['light'];
 }
 
 export default function Comprobantes({ colors }: ComprobantesProps) {
-  // Estados para los modales y la carga
   const [isUploadOpen, setIsUploadOpen] = useState(false)
-  const [isReceiptOpen, setIsReceiptOpen] = useState(false)
+  const [isProcessingOpen, setIsProcessingOpen] = useState(false)
+  
+  // Estados para la vista inline de revisión
+  const [isReviewViewOpen, setIsReviewViewOpen] = useState(false)
+  const [isManual, setIsManual] = useState(false)
+  
   const [receiptData, setReceiptData] = useState<any>(null)
-  const [isLoading, setIsLoading] = useState(false)
+  const [imagePreview, setImagePreview] = useState<string | null>(null)
+  const [fileName, setFileName] = useState<string | null>(null) // NUEVO ESTADO
 
-  const receipts = [
-    { id: 'CMP-448', title: 'Factura Marriott MTY', amount: '$540.00', date: '04 Dic 2026', type: 'pdf', size: '248 KB', status: 'Validado' },
-    { id: 'CMP-446', title: 'Ticket Restaurante La Nacional', amount: '$94.50', date: '02 Dic 2026', type: 'img', size: '1.2 MB', status: 'Pendiente' },
-    { id: 'CMP-444', title: 'Boleto Aeroméxico GDL', amount: '$418.00', date: '01 Dic 2026', type: 'pdf', size: '184 KB', status: 'Validado' },
-    { id: 'CMP-443', title: 'Recibo Notion Plus', amount: '$120.00', date: '03 Dic 2026', type: 'pdf', size: '112 KB', status: 'Pendiente' },
-    { id: 'CMP-440', title: 'Comprobante Casetas QRO', amount: '$68.20', date: '27 Nov 2026', type: 'img', size: '890 KB', status: 'Validado' },
-    { id: 'CMP-438', title: 'Ticket Taxi Aeropuerto', amount: '$32.00', date: '25 Nov 2026', type: 'img', size: '640 KB', status: 'Ilegible' },
-  ]
+  const [receipts, setReceipts] = useState<ReceiptItem[]>([
+    { id: 'CMP-448', title: 'Factura Marriott MTY', amount: '$540.00', date: '04 Dic 2026', type: 'pdf', size: '248 KB', status: 'Validado', image: null },
+    { id: 'CMP-446', title: 'Ticket Restaurante La Nacional', amount: '$94.50', date: '02 Dic 2026', type: 'img', size: '1.2 MB', status: 'Pendiente', image: null },
+    { id: 'CMP-444', title: 'Boleto Aeroméxico GDL', amount: '$418.00', date: '01 Dic 2026', type: 'pdf', size: '184 KB', status: 'Validado', image: null },
+    { id: 'CMP-443', title: 'Recibo Notion Plus', amount: '$120.00', date: '03 Dic 2026', type: 'pdf', size: '112 KB', status: 'Pendiente', image: null },
+    { id: 'CMP-440', title: 'Comprobante Casetas QRO', amount: '$68.20', date: '27 Nov 2026', type: 'img', size: '890 KB', status: 'Validado', image: null },
+    { id: 'CMP-438', title: 'Ticket Taxi Aeropuerto', amount: '$32.00', date: '25 Nov 2026', type: 'img', size: '640 KB', status: 'Ilegible', image: null },
+  ])
 
   const handleFileSelected = async (file: File, useAI: boolean) => {
     setIsUploadOpen(false)
+    const previewUrl = URL.createObjectURL(file)
+    setImagePreview(previewUrl)
+    setFileName(file.name) // Guardamos el nombre real del archivo
 
     if (!useAI) {
-      toast.success('Función manual en desarrollo. ¡Usa la IA por ahora!')
+      setIsManual(true)
+      setReceiptData(null)
+      setIsReviewViewOpen(true)
       return
     }
 
-    setIsLoading(true)
+    // Lógica IA
+    setIsProcessingOpen(true)
     const formData = new FormData()
     formData.append('file', file)
 
@@ -46,14 +69,47 @@ export default function Comprobantes({ colors }: ComprobantesProps) {
 
       const data = await response.json()
       setReceiptData(data)
-      setIsReceiptOpen(true)
-      toast.success('Comprobante analizado correctamente')
+      setIsManual(false)
+      setIsProcessingOpen(false)
+      setIsReviewViewOpen(true)
     } catch (error) {
       console.error(error)
+      setIsProcessingOpen(false)
       toast.error('No se pudo leer el comprobante')
-    } finally {
-      setIsLoading(false)
     }
+  }
+
+  const handleSaveReceipt = (editedData: any, image: string) => {
+    const newReceipt: ReceiptItem = {
+      id: `CMP-${Math.floor(Math.random() * 1000)}`,
+      title: editedData.merchant || 'Sin nombre',
+      amount: `S/ ${parseFloat(editedData.total_amount || 0).toFixed(2)}`,
+      date: editedData.date || 'Sin fecha',
+      type: 'img',
+      size: '1.0 MB',
+      status: 'Validado',
+      image: image
+    }
+    setReceipts([newReceipt, ...receipts])
+    setIsReviewViewOpen(false)
+    setImagePreview(null)
+    setFileName(null)
+    toast.success('Comprobante guardado correctamente')
+  }
+
+  // Si la vista de revisión está abierta, mostramos solo eso
+  if (isReviewViewOpen) {
+    return (
+      <ReviewView 
+        data={receiptData}
+        imagePreview={imagePreview}
+        fileName={fileName} // <-- Pasamos el nombre del archivo
+        isManual={isManual}
+        onBack={() => setIsReviewViewOpen(false)}
+        onSave={handleSaveReceipt}
+        colors={colors}
+      />
+    )
   }
 
   return (
@@ -81,16 +137,11 @@ export default function Comprobantes({ colors }: ComprobantesProps) {
           
           <button 
             onClick={() => setIsUploadOpen(true)}
-            disabled={isLoading}
             style={{ backgroundColor: colors.primary, color: colors.primaryText }} 
-            className="inline-flex items-center justify-center gap-[0.5vw] px-[1.2vw] py-[0.6vw] rounded-full hover:opacity-90 transition-colors disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-[0.5vw] px-[1.2vw] py-[0.6vw] rounded-full hover:opacity-90 transition-colors"
           >
-            <span className="material-symbols-outlined text-[1.1vw] min-text-[16px]">
-              {isLoading ? 'hourglass_empty' : 'upload_file'}
-            </span>
-            <span className="text-[0.85vw] min-text-[13px] font-medium">
-              {isLoading ? 'Analizando...' : 'Subir comprobante'}
-            </span>
+            <span className="material-symbols-outlined text-[1.1vw] min-text-[16px]">upload_file</span>
+            <span className="text-[0.85vw] min-text-[13px] font-medium">Subir comprobante</span>
           </button>
         </div>
       </header>
@@ -101,13 +152,20 @@ export default function Comprobantes({ colors }: ComprobantesProps) {
           <article key={receipt.id} style={{ backgroundColor: colors.cardWhite, borderColor: colors.border }} className="border rounded-xl shadow-sm p-[1vw] flex flex-col gap-[0.8vw] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
             
             {/* Previsualización del archivo */}
-            <div style={{ backgroundColor: colors.cardGray, borderColor: colors.border }} className="h-[8vw] min-h-[120px] rounded-lg border flex flex-col items-center justify-center gap-[0.3vw] relative">
-              <span style={{ color: receipt.type === 'pdf' ? colors.primary : colors.textMuted }} className="material-symbols-outlined text-[2.5vw] min-text-[36px]">
-                {receipt.type === 'pdf' ? 'picture_as_pdf' : 'image'}
-              </span>
-              <span style={{ color: colors.textMuted }} className="text-[0.7vw] min-text-[11px] font-mono">
-                {receipt.type.toUpperCase()} · {receipt.size}
-              </span>
+            <div style={{ backgroundColor: colors.cardGray, borderColor: colors.border }} className="h-[8vw] min-h-[120px] rounded-lg border flex flex-col items-center justify-center gap-[0.3vw] relative overflow-hidden">
+              
+              {receipt.image ? (
+                <img src={receipt.image} alt={receipt.title} className="w-full h-full object-cover" />
+              ) : (
+                <>
+                  <span style={{ color: receipt.type === 'pdf' ? colors.primary : colors.textMuted }} className="material-symbols-outlined text-[2.5vw] min-text-[36px]">
+                    {receipt.type === 'pdf' ? 'picture_as_pdf' : 'image'}
+                  </span>
+                  <span style={{ color: colors.textMuted }} className="text-[0.7vw] min-text-[11px] font-mono">
+                    {receipt.type.toUpperCase()} · {receipt.size}
+                  </span>
+                </>
+              )}
               
               {/* Etiqueta de estado */}
               <span 
@@ -115,7 +173,7 @@ export default function Comprobantes({ colors }: ComprobantesProps) {
                   backgroundColor: receipt.status === 'Validado' ? '#DCFCE7' : receipt.status === 'Pendiente' ? colors.warning : '#FEE2E2', 
                   color: receipt.status === 'Validado' ? '#14532D' : receipt.status === 'Pendiente' ? colors.warningText : '#7F1D1D' 
                 }} 
-                className="absolute top-[0.8vw] right-[0.8vw] inline-flex items-center px-[0.6vw] py-[0.2vw] rounded-full text-[0.65vw] min-text-[10px] font-medium"
+                className="absolute top-[0.8vw] right-[0.8vw] inline-flex items-center px-[0.6vw] py-[0.2vw] rounded-full text-[0.65vw] min-text-[10px] font-medium z-10"
               >
                 {receipt.status}
               </span>
@@ -143,10 +201,9 @@ export default function Comprobantes({ colors }: ComprobantesProps) {
         colors={colors} 
       />
 
-      <ReceiptModal 
-        data={receiptData} 
-        isOpen={isReceiptOpen} 
-        onClose={() => setIsReceiptOpen(false)} 
+      <ProcessingModal 
+        isOpen={isProcessingOpen} 
+        onClose={() => setIsProcessingOpen(false)} 
         colors={colors} 
       />
 

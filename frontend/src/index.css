@@ -3,6 +3,8 @@
 @layer base {
   body {
     font-family: 'Inter', sans-serif;
+    /* Evita el scroll horizontal cuando se aplica zoom */
+    overflow-x: hidden;
   }
 }
 
@@ -22,6 +24,7 @@
   -webkit-font-feature-settings: 'liga';
   -webkit-font-smoothing: antialiased;
 }
+
 /* Ocultar la barra de scroll manteniendo la funcionalidad */
 @layer utilities {
   .no-scrollbar::-webkit-scrollbar {
@@ -31,4 +34,72 @@
     -ms-overflow-style: none;  /* IE and Edge */
     scrollbar-width: none;  /* Firefox */
   }
+}
+
+/* Animación para la línea de escaneo del modal de carga */
+@keyframes scan {
+  0% { top: 10%; }
+  50% { top: 90%; }
+  100% { top: 10%; }
+}
+
+/* =========================================
+   SISTEMA DE ZOOM GLOBAL
+   ========================================= */
+
+/* Tamaño base por defecto */
+html {
+  font-size: 16px;
+  transition: font-size 0.3s ease;
+}
+
+/* Zoom Pequeño (85%) */
+html.zoom-small {
+  font-size: 13.6px; /* 16 * 0.85 */
+}
+
+/* Zoom Grande (115%) */
+html.zoom-large {
+  font-size: 18.4px; /* 16 * 1.15 */
+}
+
+/* =========================================
+   ANIMACIONES Y EFECTOS (MODALES)
+   ========================================= */
+
+/* Animación para que los menús aparezcan suavemente */
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-dropdown {
+  animation: fadeInScale 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: top center;
+}
+
+/* Efecto de resaltado nítido para el calendario (sin zoom ni sombra) */
+.calendar-day {
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.calendar-day:hover:not(.selected-day) {
+  background-color: #ffffff !important; /* Fondo blanco */
+  color: #111111 !important; /* Texto oscuro para que contraste */
+}
+
+/* Efecto para las opciones de categoría */
+.category-option {
+  transition: background-color 0.15s ease, padding-left 0.15s ease;
+}
+
+.category-option:hover {
+  background-color: rgba(128, 128, 128, 0.1);
+  padding-left: 20px; /* Se desliza un poquito a la derecha */
 }

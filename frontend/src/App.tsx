@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import type { ThemeColor, ThemeMode } from './config'
 import { themes } from './config'
 import Settings from './pages/Settings'
@@ -11,12 +11,25 @@ import Anticipos from './pages/Anticipos'
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<'dashboard' | 'settings' | 'comprobantes' | 'historial' | 'requerimientos' | 'gastos' | 'rendiciones' | 'anticipos'>('dashboard')
-  const [currentColor, setCurrentColor] = useState<ThemeColor>('corporate') // Teal por defecto
-  const [currentMode, setCurrentMode] = useState<ThemeMode>('light') // Modo claro por defecto
+  const [currentColor, setCurrentColor] = useState<ThemeColor>('corporate')
+  const [currentMode, setCurrentMode] = useState<ThemeMode>('light')
+  const [uiZoom, setUiZoom] = useState<'small' | 'normal' | 'large'>('normal')
   const [slideIndex, setSlideIndex] = useState(0)
 
-  // Seleccionamos los colores basados en el color Y el modo (claro/oscuro)
   const colors = themes[currentColor][currentMode]
+
+  // EFECTO PARA APLICAR EL ZOOM GLOBAL
+  useEffect(() => {
+    const html = document.documentElement
+    // Limpiamos las clases anteriores
+    html.classList.remove('zoom-small', 'zoom-large')
+    
+    if (uiZoom === 'small') {
+      html.classList.add('zoom-small')
+    } else if (uiZoom === 'large') {
+      html.classList.add('zoom-large')
+    }
+  }, [uiZoom])
 
   const carouselData = [
     { title: 'Anticipos activos', badge: '2 vigentes', amount: '$4,650.00', detail: 'Disponible: $5,350.00 de $10,000.00', progress: '46.5%', label1: 'Gastos totales', value1: '$3,641.00', label2: 'Por rendir', value2: '$1,009.00' },
@@ -26,12 +39,17 @@ export default function App() {
   const currentData = carouselData[slideIndex]
 
   return (
-    <div style={{ backgroundColor: colors.bgMain, color: colors.textMain }} className="h-screen overflow-hidden p-[1vw] flex flex-col lg:flex-row gap-[1vw] w-full font-sans transition-colors duration-300">
+    <div 
+      style={{ backgroundColor: colors.bgMain, color: colors.textMain }} 
+      className="h-screen overflow-hidden p-[1vw] flex flex-col lg:flex-row gap-[1vw] w-full font-sans transition-colors duration-300"
+    >
       
-      {/* SIDEBAR IZQUIERDO */}
-      <aside style={{ backgroundColor: colors.sidebar, borderColor: colors.border }} className="w-full lg:w-[17vw] shrink-0 border rounded-xl shadow-sm p-[1vw] flex flex-col justify-between h-full overflow-y-auto no-scrollbar transition-colors duration-300">
+      {/* SIDEBAR IZQUIERDO (No afectado por el zoom, siempre legible) */}
+      <aside 
+        style={{ backgroundColor: colors.sidebar, borderColor: colors.border }} 
+        className="w-full lg:w-[17vw] shrink-0 border rounded-xl shadow-sm p-[1vw] flex flex-col justify-between h-full overflow-y-auto no-scrollbar transition-colors duration-300"
+      >
         <div className="flex flex-col gap-[1.5vw]">
-          
           <div className="flex items-center justify-between px-[0.5vw] pt-[0.5vw]">
             <a href="#dashboard" className="inline-flex items-center gap-[0.8vw]">
               <span style={{ backgroundColor: colors.primary, color: colors.primaryText }} className="w-[2.5vw] h-[2.5vw] min-w-[32px] min-h-[32px] rounded-full flex items-center justify-center transition-colors duration-300">
@@ -42,7 +60,7 @@ export default function App() {
               </span>
               <span className="text-[1.1vw] min-text-[16px] font-semibold tracking-tight">Contia</span>
             </a>
-            <span style={{ backgroundColor: colors.cardGray, color: colors.textMuted }} className="text-[0.7vw] min-text-[12px] font-medium px-[0.6vw] py-[0.2vw] rounded-full transition-colors duration-300">AI</span>
+            <span style={{ backgroundColor: colors.cardGray, color: colors.textMuted }} className="text-[0.7vw] min-text-[12px] font-medium px-[0.6vw] py-[0.2vw] rounded-full">AI</span>
           </div>
 
           <nav className="flex flex-col gap-[0.3vw]">
@@ -60,9 +78,7 @@ export default function App() {
                 key={item.label}
                 onClick={() => setCurrentPage(item.page as any)}
                 style={item.active ? { backgroundColor: colors.primary, color: colors.primaryText } : { color: colors.textMuted }}
-                className={`flex items-center gap-[0.8vw] px-[1vw] py-[0.6vw] rounded-full transition-colors ${
-                  !item.active ? 'hover:bg-black/5' : ''
-                }`}
+                className={`flex items-center gap-[0.8vw] px-[1vw] py-[0.6vw] rounded-full transition-colors ${!item.active ? 'hover:bg-black/5' : ''}`}
               >
                 <span className="material-symbols-outlined text-[1.2vw] min-text-[18px]">{item.icon}</span>
                 <span className="text-[0.9vw] min-text-[14px] font-medium">{item.label}</span>
@@ -71,7 +87,7 @@ export default function App() {
           </nav>
         </div>
 
-        <div style={{ borderColor: colors.border }} className="pt-[1vw] border-t flex items-center justify-between gap-[0.8vw] mt-[1vw] transition-colors duration-300">
+        <div style={{ borderColor: colors.border }} className="pt-[1vw] border-t flex items-center justify-between gap-[0.8vw] mt-[1vw]">
           <div className="flex items-center gap-[0.6vw] min-w-0">
             <img src="https://lh3.googleusercontent.com/aida/ALJJyrCKXuY7Q2rkUbQlqNCxTsBJkILIVFHNT_ixaE6EppefwaXp0aQXQJFJ41IVPT-BMtzAtYi8gNTV43qHYdcPZ03RMmGQ-SkEB4auw48GJM5hVCyPmU-rBw8KLHFaTtOLloyUwMDfuIVt_YrwqDUmioul3d2hAejy3saSEZv5YOiWPl6eb8l10TttZ-o6NdNRbsGsdScd-kw5GHu81TBIa_Ai82m3o81G30CxjXseTBsLtLz43vrB" alt="Elena Rostova" className="w-[2.2vw] h-[2.2vw] min-w-[32px] min-h-[32px] rounded-full object-cover border border-gray-200 shrink-0" />
             <div className="flex flex-col min-w-0">
@@ -94,6 +110,8 @@ export default function App() {
             setColor={setCurrentColor} 
             currentMode={currentMode}
             setMode={setCurrentMode}
+            currentZoom={uiZoom}
+            setZoom={setUiZoom}
             colors={colors} 
             onBack={() => setCurrentPage('dashboard')} 
           />
@@ -138,7 +156,6 @@ export default function App() {
 
             <div className="flex-1 overflow-y-auto no-scrollbar px-[0.2vw] py-[0.5vw] flex flex-col gap-[0.8vw]">
               <section className="grid grid-cols-1 lg:grid-cols-12 gap-[0.8vw] items-stretch">
-                
                 <article style={{ backgroundColor: colors.darkCard, color: colors.darkCardText }} className="lg:col-span-5 rounded-xl p-[1vw] shadow-sm flex flex-col justify-between gap-[0.8vw] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl cursor-default">
                   <div className="flex items-center justify-between gap-[0.5vw]">
                     <span className="text-[0.8vw] min-text-[13px] font-medium opacity-80">{currentData.title}</span>
