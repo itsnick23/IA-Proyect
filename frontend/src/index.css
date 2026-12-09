@@ -103,3 +103,114 @@ html.zoom-large {
   background-color: rgba(128, 128, 128, 0.1);
   padding-left: 20px; /* Se desliza un poquito a la derecha */
 }
+
+/* Animacion de pequeño texto en comprobacion de comprobante hecho por IA */
+/* Animación de entrada */
+@keyframes tooltipFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Animación de salida */
+@keyframes tooltipFadeOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.95);
+  }
+}
+
+/* Clases para aplicar las animaciones */
+.animate-tooltip-in {
+  animation: tooltipFadeIn 0.2s ease-out forwards;
+}
+
+.animate-tooltip-out {
+  animation: tooltipFadeOut 0.2s ease-in forwards;
+  pointer-events: none; /* Evita que el mouse interactúe con el tooltip mientras desaparece */
+}
+
+
+/*Animacion para efecto de subir comprobante */
+/* Animación de entrada para el botón de subir */
+@keyframes popIn {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-pop-in {
+  animation: popIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Animación para el fondo oscuro del modal */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Animación para el cuadro del modal (se hace un poco más grande al aparecer) */
+@keyframes zoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Clases para aplicar las animaciones */
+.animate-modal-bg {
+  animation: fadeIn 0.2s ease-out forwards;
+}
+
+.animate-modal-content {
+  animation: zoomIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Animación de salida para el fondo del modal */
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Animación de salida para el cuadro del modal (se encoge y se va hacia abajo) */
+@keyframes zoomOut {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+}
+
+/* Clases para aplicar las animaciones de salida */
+.animate-modal-bg-out {
+  animation: fadeOut 0.2s ease-in forwards;
+}
+
+.animate-modal-content-out {
+  animation: zoomOut 0.2s ease-in forwards;
+}

@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { themes } from '../config'
 
 interface UploadOptionsModalProps {
@@ -11,8 +11,20 @@ interface UploadOptionsModalProps {
 export default function UploadOptionsModal({ isOpen, onClose, onFileSelected, colors }: UploadOptionsModalProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const isAI = useRef(false)
+  
+  // Estado para controlar la animación de salida
+  const [isClosing, setIsClosing] = useState(false)
 
   if (!isOpen) return null
+
+  // Función para cerrar con animación
+  const handleClose = () => {
+    setIsClosing(true)
+    setTimeout(() => {
+      setIsClosing(false)
+      onClose()
+    }, 200) // Espera a que termine la animación (0.2s)
+  }
 
   const handleManualClick = () => {
     isAI.current = false
@@ -33,9 +45,16 @@ export default function UploadOptionsModal({ isOpen, onClose, onFileSelected, co
   }
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-6">
+    <div 
+      role="dialog" 
+      aria-modal="true" 
+      className={`fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-6 ${isClosing ? 'animate-modal-bg-out' : 'animate-modal-bg'}`}
+    >
       
-      <div style={{ backgroundColor: colors.cardWhite, borderColor: colors.border }} className="w-full max-w-3xl rounded-2xl shadow-2xl border p-10 flex flex-col gap-8 animate-in fade-in zoom-in duration-200">
+      <div 
+        style={{ backgroundColor: colors.cardWhite, borderColor: colors.border }} 
+        className={`w-full max-w-3xl rounded-2xl shadow-2xl border p-10 flex flex-col gap-8 ${isClosing ? 'animate-modal-content-out' : 'animate-modal-content'}`}
+      >
         
         {/* Header */}
         <div className="flex items-start justify-between gap-4">
@@ -45,14 +64,14 @@ export default function UploadOptionsModal({ isOpen, onClose, onFileSelected, co
               Selecciona cómo deseas cargar tu boleta o factura al sistema
             </p>
           </div>
-          <button onClick={onClose} style={{ color: colors.textMuted }} className="hover:text-red-500 transition-colors">
+          <button onClick={handleClose} style={{ color: colors.textMuted }} className="hover:text-red-500 transition-colors p-2 rounded-full hover:bg-red-500/10">
             <span className="material-symbols-outlined text-2xl">close</span>
           </button>
         </div>
 
         <input type="file" accept="image/*" ref={fileInputRef} onChange={handleFileChange} className="hidden" />
 
-        {/* Opciones (con efecto de escala al pasar el cursor) */}
+        {/* Opciones */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           
           {/* Subir Manualmente */}
@@ -102,15 +121,12 @@ export default function UploadOptionsModal({ isOpen, onClose, onFileSelected, co
           </button>
         </div>
 
-        {/* Footer con botón Cancelar degradado */}
+        {/* Footer */}
         <div className="flex items-center justify-end pt-4 border-t" style={{ borderColor: colors.border }}>
           <button 
-            onClick={onClose} 
-            style={{ 
-              background: `linear-gradient(to right, transparent, ${colors.cardGray})`,
-              color: colors.textMuted 
-            }} 
-            className="px-6 py-3 rounded-full text-base font-medium transition-all duration-300 hover:scale-[1.02] hover:text-white hover:bg-red-500/80 active:scale-[0.98]"
+            onClick={handleClose} 
+            style={{ color: colors.textMuted }} 
+            className="px-6 py-3 rounded-full text-base font-medium transition-all duration-300 hover:scale-105 hover:text-white hover:bg-red-500/80 active:scale-95"
           >
             Cancelar
           </button>

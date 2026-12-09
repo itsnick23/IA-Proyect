@@ -49,6 +49,10 @@ export default function ReviewView({ data, imagePreview, fileName, isManual, onB
   const calendarRef = useRef<HTMLDivElement>(null)
   const categoryRef = useRef<HTMLDivElement>(null)
 
+  // Estados para el Tooltip
+  const [hoveredField, setHoveredField] = useState<string | null>(null)
+  const [isTooltipVisible, setIsTooltipVisible] = useState(false)
+
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (calendarRef.current && !calendarRef.current.contains(event.target as Node)) setIsCalendarOpen(false)
@@ -175,10 +179,40 @@ export default function ReviewView({ data, imagePreview, fileName, isManual, onB
 
   const categories = ['Alimentación', 'Hospedaje', 'Transporte', 'Vuelos', 'Suministros', 'Software', 'Otros']
 
+  // Manejo del Tooltip con tiempo de salida
+  const handleMouseEnter = (id: string) => {
+    setHoveredField(id)
+    setIsTooltipVisible(true)
+  }
+
+  const handleMouseLeave = () => {
+    setIsTooltipVisible(false)
+    // Espera a que termine la animación de salida (200ms) antes de quitarlo del DOM
+    setTimeout(() => {
+      setHoveredField(null)
+    }, 200)
+  }
+
+  // Componente Tooltip mejorado
+  const CustomTooltip = ({ id, text }: { id: string, text: string }) => {
+    if (hoveredField !== id) return null;
+    return (
+      <div 
+        style={{ backgroundColor: colors.cardWhite, borderColor: colors.border }}
+        className={`absolute top-full left-0 mt-2 w-60 p-3 text-xs rounded-lg shadow-xl border z-50 text-center ${isTooltipVisible ? 'animate-tooltip-in' : 'animate-tooltip-out'}`}
+      >
+        <span style={{ color: colors.textMain }}>{text}</span>
+        <div 
+          style={{ borderBottomColor: colors.cardWhite }} 
+          className="absolute bottom-full left-4 border-4 border-transparent"
+        ></div>
+      </div>
+    )
+  }
+
   return (
     <div className="flex-1 overflow-y-auto no-scrollbar px-[1vw] py-[1vw] flex flex-col gap-[1.5vw]">
       
-      {/* Encabezado (sin el botón de volver) */}
       <header className="flex flex-col gap-[0.5vw] px-[0.5vw]">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold" style={{ color: colors.textMain }}>Revisión de comprobante</h1>
@@ -205,7 +239,16 @@ export default function ReviewView({ data, imagePreview, fileName, isManual, onB
 
               {/* FECHA */}
               <div className="flex flex-col gap-1.5 relative" ref={calendarRef}>
-                <label className="text-xs font-medium" style={{ color: colors.textMuted }}>Fecha</label>
+                <label 
+                  className="text-xs font-medium transition-colors w-fit cursor-default" 
+                  style={{ color: !isManual ? '#EF4444' : colors.textMuted }}
+                  onMouseEnter={() => handleMouseEnter('fecha')}
+                  onMouseLeave={handleMouseLeave}
+                >
+                  Fecha
+                </label>
+                <CustomTooltip id="fecha" text="Recuerda siempre chequear este apartado, la IA no es perfecta y puede cometer errores." />
+
                 <div className="relative">
                   <input name="date" value={formData.date} onChange={handleDateChange} placeholder="DD/MM/AAAA" maxLength={10} style={{ backgroundColor: colors.cardGray, borderColor: colors.border, color: colors.textMain }} className="w-full px-4 py-2.5 rounded-lg border text-sm font-mono focus:outline-none focus:border-blue-500 pr-10" />
                   <button onClick={() => { setIsCalendarOpen(!isCalendarOpen); setIsCategoryOpen(false); }} className="absolute right-2 top-1/2 -translate-y-1/2 p-1 hover:bg-black/10 rounded-md transition-colors" style={{ color: colors.textMuted }}>
@@ -228,13 +271,33 @@ export default function ReviewView({ data, imagePreview, fileName, isManual, onB
                 )}
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium" style={{ color: colors.textMuted }}>RUC</label>
+              {/* RUC */}
+              <div className="flex flex-col gap-1.5 relative">
+                <label 
+                  className="text-xs font-medium transition-colors w-fit cursor-default" 
+                  style={{ color: !isManual ? '#EF4444' : colors.textMuted }}
+                  onMouseEnter={() => handleMouseEnter('ruc')}
+                  onMouseLeave={handleMouseLeave}
+                >
+                  RUC
+                </label>
+                <CustomTooltip id="ruc" text="Recuerda siempre chequear este apartado, la IA no es perfecta y puede cometer errores." />
+
                 <input name="ruc" value={formData.ruc} onChange={handleRucChange} type="text" placeholder="Solo números" style={{ backgroundColor: colors.cardGray, borderColor: colors.border, color: colors.textMain }} className="w-full px-4 py-2.5 rounded-lg border text-sm font-mono focus:outline-none focus:border-blue-500" />
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium" style={{ color: colors.textMuted }}>Boleta Electrónica</label>
+              {/* BOLETA */}
+              <div className="flex flex-col gap-1.5 relative">
+                <label 
+                  className="text-xs font-medium transition-colors w-fit cursor-default" 
+                  style={{ color: !isManual ? '#EF4444' : colors.textMuted }}
+                  onMouseEnter={() => handleMouseEnter('boleta')}
+                  onMouseLeave={handleMouseLeave}
+                >
+                  Boleta Electrónica
+                </label>
+                <CustomTooltip id="boleta" text="Recuerda siempre chequear este apartado, la IA no es perfecta y puede cometer errores." />
+
                 <input name="document_number" value={formData.document_number} onChange={handleBoletaChange} type="text" placeholder="Ej. B624-0035487" style={{ backgroundColor: colors.cardGray, borderColor: colors.border, color: colors.textMain }} className="w-full px-4 py-2.5 rounded-lg border text-sm font-mono uppercase focus:outline-none focus:border-blue-500" />
               </div>
 
@@ -269,7 +332,6 @@ export default function ReviewView({ data, imagePreview, fileName, isManual, onB
             </div>
           </div>
 
-          {/* BOTONES CON ÍCONOS RESTAURADOS */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-[1vw] border-t" style={{ borderColor: colors.border }}>
             <button onClick={onBack} style={{ color: colors.textMuted }} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-colors duration-200 hover:bg-red-500/10 hover:text-red-500">
               <span className="material-symbols-outlined text-lg">delete_outline</span>
@@ -314,7 +376,6 @@ export default function ReviewView({ data, imagePreview, fileName, isManual, onB
               <span className="material-symbols-outlined text-6xl" style={{ color: colors.textMuted }}>image</span>
             )}
           </div>
-          
         </div>
       </section>
     </div>

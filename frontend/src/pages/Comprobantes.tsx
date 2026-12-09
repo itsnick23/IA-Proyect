@@ -30,7 +30,7 @@ export default function Comprobantes({ colors }: ComprobantesProps) {
   
   const [receiptData, setReceiptData] = useState<any>(null)
   const [imagePreview, setImagePreview] = useState<string | null>(null)
-  const [fileName, setFileName] = useState<string | null>(null) // NUEVO ESTADO
+  const [fileName, setFileName] = useState<string | null>(null)
 
   const [receipts, setReceipts] = useState<ReceiptItem[]>([
     { id: 'CMP-448', title: 'Factura Marriott MTY', amount: '$540.00', date: '04 Dic 2026', type: 'pdf', size: '248 KB', status: 'Validado', image: null },
@@ -45,7 +45,7 @@ export default function Comprobantes({ colors }: ComprobantesProps) {
     setIsUploadOpen(false)
     const previewUrl = URL.createObjectURL(file)
     setImagePreview(previewUrl)
-    setFileName(file.name) // Guardamos el nombre real del archivo
+    setFileName(file.name)
 
     if (!useAI) {
       setIsManual(true)
@@ -103,7 +103,7 @@ export default function Comprobantes({ colors }: ComprobantesProps) {
       <ReviewView 
         data={receiptData}
         imagePreview={imagePreview}
-        fileName={fileName} // <-- Pasamos el nombre del archivo
+        fileName={fileName}
         isManual={isManual}
         onBack={() => setIsReviewViewOpen(false)}
         onSave={handleSaveReceipt}
@@ -135,10 +135,11 @@ export default function Comprobantes({ colors }: ComprobantesProps) {
             />
           </div>
           
+          {/* BOTÓN SIN ANIMACIÓN DE ENTRADA (Solo hover suave) */}
           <button 
             onClick={() => setIsUploadOpen(true)}
             style={{ backgroundColor: colors.primary, color: colors.primaryText }} 
-            className="inline-flex items-center justify-center gap-[0.5vw] px-[1.2vw] py-[0.6vw] rounded-full hover:opacity-90 transition-colors"
+            className="inline-flex items-center justify-center gap-[0.5vw] px-[1.2vw] py-[0.6vw] rounded-full transition-colors duration-200 hover:opacity-90"
           >
             <span className="material-symbols-outlined text-[1.1vw] min-text-[16px]">upload_file</span>
             <span className="text-[0.85vw] min-text-[13px] font-medium">Subir comprobante</span>
@@ -202,11 +203,13 @@ export default function Comprobantes({ colors }: ComprobantesProps) {
       />
 
       <ProcessingModal 
-        isOpen={isProcessingOpen} 
-        onClose={() => setIsProcessingOpen(false)} 
-        colors={colors} 
-      />
+  isOpen={isProcessingOpen} 
+  onClose={() => setIsProcessingOpen(false)} 
+  imagePreview={imagePreview} // <-- Pasamos la imagen
+  colors={colors} 
+/>
 
     </div>
   )
 }
+
